@@ -1,0 +1,397 @@
+{
+  "name": "Student Enrollment No. to Google Sheet Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Course Enrolled",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Phone No.",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Amount",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -288,
+        -176
+      ],
+      "id": "fe13294e-c8ab-4014-8e77-f8d621db4b74",
+      "name": "On form submission",
+      "webhookId": "c7981268-06e9-4779-99a0-089dc78c1ff7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1054a0e6-54f3-40e7-8001-2071d16bb354",
+              "name": "name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "1edb0c3f-3af8-4150-91f2-df6d75c8e85d",
+              "name": "phone_No",
+              "value": "={{ $json['Phone No.'] }}",
+              "type": "number"
+            },
+            {
+              "id": "d3c4b15c-93f8-43f5-b775-10f49689d9e9",
+              "name": "amount",
+              "value": "={{ $json.Amount }}",
+              "type": "number"
+            },
+            {
+              "id": "d086211b-7bda-4bb1-8663-9900eaa351ab",
+              "name": "email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        -176
+      ],
+      "id": "b5885ac5-0106-45d4-93c3-0e58ce3b93c6",
+      "name": "Organized Data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90",
+          "mode": "list",
+          "cachedResultName": "Student Enrolled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Student Entry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Phone No.": "={{ $json.phone_No }}",
+            "Amount": "={{ $json.amount }}",
+            "Email": "={{ $json.email }}",
+            "Date": "={{ $now.format('dd-MM-yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone No.",
+              "displayName": "Phone No.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -176
+      ],
+      "id": "085a230f-77b8-44f5-948f-92a78a166a12",
+      "name": "Updating Student Enrollment Details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gkLYnIwyIkAzGgQj",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Your enrollment is confirmed",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Welcome to n8n Course</title>\n  <link href=\"https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap\" rel=\"stylesheet\"/>\n  <style>\n    body {\n      margin: 0;\n      padding: 0;\n      background-color: #0d0d0d;\n      font-family: 'Syne', sans-serif;\n      -webkit-font-smoothing: antialiased;\n    }\n    .email-wrapper {\n      background-color: #0d0d0d;\n      padding: 40px 16px;\n    }\n    .email-container {\n      max-width: 600px;\n      margin: 0 auto;\n      background-color: #141414;\n      border: 1px solid #2a2a2a;\n      border-radius: 16px;\n      overflow: hidden;\n    }\n\n    /* Header */\n    .header {\n      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);\n      padding: 48px 40px 40px;\n      text-align: center;\n      position: relative;\n      overflow: hidden;\n    }\n    .header::before {\n      content: '';\n      position: absolute;\n      top: -60px; left: -60px;\n      width: 220px; height: 220px;\n      background: radial-gradient(circle, rgba(255,140,0,0.12) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .header::after {\n      content: '';\n      position: absolute;\n      bottom: -40px; right: -40px;\n      width: 180px; height: 180px;\n      background: radial-gradient(circle, rgba(255,100,0,0.1) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .badge {\n      display: inline-block;\n      background: rgba(255,140,0,0.15);\n      border: 1px solid rgba(255,140,0,0.4);\n      color: #ff8c00;\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      letter-spacing: 2px;\n      text-transform: uppercase;\n      padding: 6px 16px;\n      border-radius: 100px;\n      margin-bottom: 20px;\n    }\n    .header h1 {\n      margin: 0 0 8px;\n      font-size: 32px;\n      font-weight: 800;\n      color: #ffffff;\n      line-height: 1.2;\n      position: relative;\n      z-index: 1;\n    }\n    .header h1 span {\n      color: #ff8c00;\n    }\n    .header p.subtitle {\n      margin: 0;\n      font-size: 15px;\n      color: #8a8a9a;\n      position: relative;\n      z-index: 1;\n    }\n\n    /* Body */\n    .body {\n      padding: 36px 40px;\n    }\n    .greeting {\n      font-size: 17px;\n      color: #e0e0e0;\n      margin: 0 0 8px;\n      font-weight: 600;\n    }\n    .intro {\n      font-size: 15px;\n      color: #9090a0;\n      line-height: 1.7;\n      margin: 0 0 32px;\n    }\n    .intro strong {\n      color: #e0e0e0;\n    }\n\n    /* Section heading */\n    .section-label {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n      margin-bottom: 20px;\n    }\n    .section-label .icon {\n      font-size: 18px;\n    }\n    .section-label span {\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      font-weight: 700;\n      letter-spacing: 2.5px;\n      text-transform: uppercase;\n      color: #ff8c00;\n    }\n\n    /* Steps - table based for email compatibility */\n    .steps-table {\n      width: 100%;\n      border-collapse: separate;\n      border-spacing: 0;\n      margin: 0 0 32px;\n    }\n    .step-row td {\n      padding: 0;\n    }\n    .step-card {\n      background-color: #1c1c1c;\n      border: 1px solid #2a2a2a;\n      border-radius: 12px;\n      padding: 18px 20px;\n      margin-bottom: 14px;\n    }\n    .step-inner {\n      width: 100%;\n      border-collapse: collapse;\n    }\n    .step-num-cell {\n      width: 36px;\n      vertical-align: top;\n      padding-right: 14px;\n    }\n    .step-num {\n      width: 28px;\n      height: 28px;\n      background-color: #e65c00;\n      border-radius: 50%;\n      font-family: 'Space Mono', monospace;\n      font-size: 12px;\n      font-weight: 700;\n      color: #fff;\n      text-align: center;\n      line-height: 28px;\n      display: inline-block;\n    }\n    .step-content-cell {\n      vertical-align: top;\n    }\n    .step-title {\n      font-size: 14px;\n      font-weight: 700;\n      color: #e0e0e0;\n      margin: 2px 0 6px;\n    }\n    .step-desc {\n      font-size: 13px;\n      color: #7a7a8a;\n      line-height: 1.6;\n      margin: 0;\n    }\n\n    /* WhatsApp Button */\n    .wa-btn-wrap {\n      text-align: left;\n      margin: 12px 0 0;\n    }\n    .wa-btn {\n      display: inline-block;\n      background-color: #1ebe5e;\n      color: #ffffff !important;\n      text-decoration: none;\n      font-family: 'Space Mono', monospace;\n      font-size: 13px;\n      font-weight: 700;\n      letter-spacing: 0.5px;\n      padding: 12px 24px;\n      border-radius: 100px;\n    }\n    .wa-btn .wa-icon {\n      margin-right: 8px;\n      font-size: 14px;\n    }\n\n    /* Alert box */\n    .alert-box {\n      background: rgba(255,140,0,0.07);\n      border: 1px solid rgba(255,140,0,0.25);\n      border-left: 4px solid #ff8c00;\n      border-radius: 10px;\n      padding: 18px 20px;\n      margin: 0 0 32px;\n    }\n    .alert-box .alert-title {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n      font-size: 13px;\n      font-weight: 700;\n      color: #ff8c00;\n      margin-bottom: 8px;\n      font-family: 'Space Mono', monospace;\n      letter-spacing: 0.5px;\n    }\n    .alert-box p {\n      margin: 0;\n      font-size: 13px;\n      color: #8a8a9a;\n      line-height: 1.7;\n    }\n    .alert-box p strong {\n      color: #c0c0cc;\n    }\n\n    /* Closing */\n    .closing {\n      font-size: 15px;\n      color: #9090a0;\n      line-height: 1.7;\n      margin: 0 0 28px;\n    }\n    .sign-off {\n      border-top: 1px solid #222;\n      padding-top: 24px;\n    }\n    .sign-text {\n      font-size: 14px;\n      color: #6a6a7a;\n      margin: 0 0 4px;\n    }\n    .sign-name {\n      font-size: 17px;\n      font-weight: 800;\n      color: #e0e0e0;\n      margin: 0 0 2px;\n    }\n    .sign-brand {\n      font-family: 'Space Mono', monospace;\n      font-size: 12px;\n      color: #ff8c00;\n      letter-spacing: 1px;\n      margin: 0;\n    }\n\n    /* Footer */\n    .footer {\n      background: #0f0f0f;\n      border-top: 1px solid #1e1e1e;\n      padding: 24px 40px;\n      text-align: center;\n    }\n    .footer p {\n      margin: 0;\n      font-size: 11px;\n      color: #444;\n      font-family: 'Space Mono', monospace;\n      line-height: 1.8;\n    }\n    .footer a {\n      color: #555;\n      text-decoration: none;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"email-wrapper\">\n    <div class=\"email-container\">\n\n      <!-- Header -->\n      <div class=\"header\">\n        <div class=\"badge\">Enrollment Confirmed</div>\n        <h1>Welcome to<br/><span>n8n Course</span> 🙌</h1>\n        <p class=\"subtitle\">Your automation journey starts now</p>\n      </div>\n\n      <!-- Body -->\n      <div class=\"body\">\n        <p class=\"greeting\">Hi {{ $json.name }},</p>\n        <p class=\"intro\">\n          We're so excited to have you join the <strong>n8n Course</strong>. Your enrollment is confirmed and you're all set to begin your automation journey. Here's everything you need to get started:\n        </p>\n\n        <!-- Next Steps -->\n        <div class=\"section-label\">\n          <span class=\"icon\">📌</span>\n          <span>Next Steps</span>\n        </div>\n\n        <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" style=\"margin:0 0 32px;\">\n          <!-- Step 1 -->\n          <tr>\n            <td style=\"padding-bottom:14px;\">\n              <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" style=\"background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;\">\n                <tr>\n                  <td style=\"padding:18px 20px;\">\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                      <tr>\n                        <td width=\"42\" valign=\"top\" style=\"padding-right:14px;\">\n                          <div style=\"width:28px;height:28px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:28px;\">1</div>\n                        </td>\n                        <td valign=\"top\">\n                          <p style=\"margin:0 0 6px;font-size:14px;font-weight:700;color:#e0e0e0;\">Join your student WhatsApp group</p>\n                          <p style=\"margin:0 0 12px;font-size:13px;color:#7a7a8a;line-height:1.6;\">Connect with fellow learners, ask questions, and get course updates.</p>\n                          <a href=\"https://chat.whatsapp.com/C5ksQ7Llj6040XUh9Uhao1\" target=\"_blank\" style=\"display:inline-block;background-color:#1ebe5e;color:#ffffff;text-decoration:none;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;padding:12px 24px;border-radius:100px;\">💬 Join WhatsApp Group</a>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          <!-- Step 2 -->\n          <tr>\n            <td style=\"padding-bottom:14px;\">\n              <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" style=\"background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;\">\n                <tr>\n                  <td style=\"padding:18px 20px;\">\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                      <tr>\n                        <td width=\"42\" valign=\"top\" style=\"padding-right:14px;\">\n                          <div style=\"width:28px;height:28px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:28px;\">2</div>\n                        </td>\n                        <td valign=\"top\">\n                          <p style=\"margin:0 0 6px;font-size:14px;font-weight:700;color:#e0e0e0;\">Access your course materials</p>\n                          <p style=\"margin:0;font-size:13px;color:#7a7a8a;line-height:1.6;\">Log in to the course platform and start learning at your own pace.</p>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          <!-- Step 3 -->\n          <tr>\n            <td>\n              <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" style=\"background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;\">\n                <tr>\n                  <td style=\"padding:18px 20px;\">\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                      <tr>\n                        <td width=\"42\" valign=\"top\" style=\"padding-right:14px;\">\n                          <div style=\"width:28px;height:28px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:28px;\">3</div>\n                        </td>\n                        <td valign=\"top\">\n                          <p style=\"margin:0 0 6px;font-size:14px;font-weight:700;color:#e0e0e0;\">Your 30-day learning window begins today</p>\n                          <p style=\"margin:0;font-size:13px;color:#7a7a8a;line-height:1.6;\">Make the most of it — plan your sessions and stay consistent!</p>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n\n        <!-- Alert -->\n        <div class=\"alert-box\">\n          <div class=\"alert-title\">⏳ Heads-up</div>\n          <p>\n            Your <strong>30-day course access period</strong> starts from today, your enrollment date.\n            We encourage you to set aside dedicated time each week so you can complete everything comfortably.\n          </p>\n        </div>\n\n        <!-- Closing -->\n        <p class=\"closing\">\n          If you ever have questions or run into any issues, don't hesitate to reach out — we're here to help.<br/><br/>\n          Happy automating! 🤖⚡\n        </p>\n\n        <!-- Sign off -->\n        <div class=\"sign-off\">\n          <p class=\"sign-text\">Warm regards,</p>\n          <p class=\"sign-name\">Manav Patel</p>\n          <p class=\"sign-brand\">Blezzed Academy</p>\n        </div>\n      </div>\n\n      <!-- Footer -->\n      <div class=\"footer\">\n        <p>\n          © 2026 Blezzed Academy. All rights reserved.<br/>\n          You received this email because you enrolled in the n8n Course.\n        </p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        32
+      ],
+      "id": "825e9e02-d6cd-4746-b1b6-2f62c00108fb",
+      "name": "Conformation Mail",
+      "webhookId": "7877eaea-ba52-4f40-b520-7ada3650363a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 25,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        224
+      ],
+      "id": "f3266a7c-be62-4af8-b738-093742c74736",
+      "name": "25 Days Wait",
+      "webhookId": "76ca5581-8a62-4616-9807-69a0aa3e9d02"
+    },
+    {
+      "parameters": {
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        400
+      ],
+      "id": "3d761bcb-e3d7-47e2-9a50-918516c5858b",
+      "name": "5 Days Wait",
+      "webhookId": "76ca5581-8a62-4616-9807-69a0aa3e9d02"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Your Certification Exam is 25 Days Away!",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Exam Reminder – Blezzed Academy</title>\n  <link href=\"https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap\" rel=\"stylesheet\"/>\n  <style>\n    body {\n      margin: 0;\n      padding: 0;\n      background-color: #0d0d0d;\n      font-family: 'Syne', sans-serif;\n      -webkit-font-smoothing: antialiased;\n    }\n    .email-wrapper {\n      background-color: #0d0d0d;\n      padding: 40px 16px;\n    }\n    .email-container {\n      max-width: 600px;\n      margin: 0 auto;\n      background-color: #141414;\n      border: 1px solid #2a2a2a;\n      border-radius: 16px;\n      overflow: hidden;\n    }\n\n    /* Header */\n    .header {\n      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);\n      padding: 48px 40px 40px;\n      text-align: center;\n      position: relative;\n      overflow: hidden;\n    }\n    .header::before {\n      content: '';\n      position: absolute;\n      top: -60px; left: -60px;\n      width: 220px; height: 220px;\n      background: radial-gradient(circle, rgba(255,140,0,0.12) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .header::after {\n      content: '';\n      position: absolute;\n      bottom: -40px; right: -40px;\n      width: 180px; height: 180px;\n      background: radial-gradient(circle, rgba(255,100,0,0.1) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .badge {\n      display: inline-block;\n      background: rgba(255,140,0,0.15);\n      border: 1px solid rgba(255,140,0,0.4);\n      color: #ff8c00;\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      letter-spacing: 2px;\n      text-transform: uppercase;\n      padding: 6px 16px;\n      border-radius: 100px;\n      margin-bottom: 20px;\n    }\n    .header h1 {\n      margin: 0 0 8px;\n      font-size: 32px;\n      font-weight: 800;\n      color: #ffffff;\n      line-height: 1.2;\n      position: relative;\n      z-index: 1;\n    }\n    .header h1 span { color: #ff8c00; }\n    .header p.subtitle {\n      margin: 0;\n      font-size: 15px;\n      color: #8a8a9a;\n      position: relative;\n      z-index: 1;\n    }\n\n    /* Body */\n    .body { padding: 36px 40px; }\n    .greeting {\n      font-size: 17px;\n      color: #e0e0e0;\n      margin: 0 0 8px;\n      font-weight: 600;\n    }\n    .intro {\n      font-size: 15px;\n      color: #9090a0;\n      line-height: 1.7;\n      margin: 0 0 28px;\n    }\n    .intro strong { color: #e0e0e0; }\n\n    /* Section label */\n    .section-label {\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      font-weight: 700;\n      letter-spacing: 2.5px;\n      text-transform: uppercase;\n      color: #ff8c00;\n      margin: 0 0 16px;\n    }\n\n    /* Tips box */\n    .tips-box {\n      background-color: #1c1c1c;\n      border: 1px solid #2a2a2a;\n      border-radius: 12px;\n      padding: 20px 24px;\n      margin: 0 0 28px;\n    }\n\n    /* Alert box */\n    .alert-box {\n      background: rgba(255,140,0,0.07);\n      border: 1px solid rgba(255,140,0,0.25);\n      border-left: 4px solid #ff8c00;\n      border-radius: 10px;\n      padding: 18px 20px;\n      margin: 0 0 32px;\n    }\n    .alert-box .alert-title {\n      font-family: 'Space Mono', monospace;\n      font-size: 12px;\n      font-weight: 700;\n      color: #ff8c00;\n      letter-spacing: 1px;\n      margin: 0 0 14px;\n      text-transform: uppercase;\n    }\n\n    /* Closing */\n    .closing {\n      font-size: 15px;\n      color: #9090a0;\n      line-height: 1.7;\n      margin: 0 0 28px;\n    }\n    .sign-off {\n      border-top: 1px solid #222;\n      padding-top: 24px;\n    }\n    .sign-text { font-size: 14px; color: #6a6a7a; margin: 0 0 4px; }\n    .sign-name { font-size: 17px; font-weight: 800; color: #e0e0e0; margin: 0 0 2px; }\n    .sign-brand { font-family: 'Space Mono', monospace; font-size: 12px; color: #ff8c00; letter-spacing: 1px; margin: 0 0 2px; }\n    .sign-phone { font-family: 'Space Mono', monospace; font-size: 12px; color: #5a5a6a; margin: 0; }\n\n    /* Footer */\n    .footer {\n      background: #0f0f0f;\n      border-top: 1px solid #1e1e1e;\n      padding: 24px 40px;\n      text-align: center;\n    }\n    .footer p {\n      margin: 0;\n      font-size: 11px;\n      color: #444;\n      font-family: 'Space Mono', monospace;\n      line-height: 1.8;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"email-wrapper\">\n    <div class=\"email-container\">\n\n      <!-- Header -->\n      <div class=\"header\">\n        <div class=\"badge\">⏰ Exam Reminder</div>\n        <h1>Your Exam is in<br/><span>25 Days!</span></h1>\n        <p class=\"subtitle\">Stay focused — you've got this 💪</p>\n      </div>\n\n      <!-- Body -->\n      <div class=\"body\">\n        <p class=\"greeting\">Dear {{ $json.name }},</p>\n        <p class=\"intro\">\n          We hope your preparation is going well! This is a friendly reminder that your <strong>certification exam is scheduled in just 25 days</strong>. Now is the perfect time to review your study materials, revisit any topics you find challenging, and make sure you feel confident and ready.\n        </p>\n\n        <!-- Tips -->\n        <p class=\"section-label\">📌 Quick Tips</p>\n        <div class=\"tips-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <!-- Tip 1 -->\n            <tr>\n              <td style=\"padding-bottom:14px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">1</div>\n                    </td>\n                    <td valign=\"top\">\n                      <p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Review key concepts and practice questions <strong style=\"color:#ff8c00;\">daily</strong></p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Tip 2 -->\n            <tr>\n              <td style=\"padding-bottom:14px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">2</div>\n                    </td>\n                    <td valign=\"top\">\n                      <p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Take at least <strong style=\"color:#ff8c00;\">one mock test</strong> to assess your readiness</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Tip 3 -->\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#e65c00;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">3</div>\n                    </td>\n                    <td valign=\"top\">\n                      <p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Reach out to your <strong style=\"color:#ff8c00;\">instructor</strong> if you need any support</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Exam Details -->\n        <p class=\"section-label\">🗓 Exam Details</p>\n        <div class=\"alert-box\">\n          <p class=\"alert-title\">Scheduled Certification Exam</p>\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <!-- Date -->\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">📅</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Exam Date</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">25 December 2026</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Venue -->\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">📍</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Venue</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">Online</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Time -->\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">🕐</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Time</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">9:00 PM – 10:00 PM</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Closing -->\n        <p class=\"closing\">\n          You've worked hard to get here — keep up the great effort! If you have any questions or need assistance, feel free to reply to this email.\n        </p>\n\n        <!-- Sign off -->\n        <div class=\"sign-off\">\n          <p class=\"sign-text\">Best of luck,</p>\n          <p class=\"sign-name\">Manav Patel</p>\n          <p class=\"sign-brand\">Blezzed Academy</p>\n          <p class=\"sign-phone\">+91 9090909090</p>\n        </div>\n      </div>\n\n      <!-- Footer -->\n      <div class=\"footer\">\n        <p>\n          © 2026 Blezzed Academy. All rights reserved.<br/>\n          You received this email because you are enrolled in a certification course.\n        </p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        224
+      ],
+      "id": "52bdd2b7-f83a-4c8e-a377-8526c9f930e3",
+      "name": "Test Reminder Mail",
+      "webhookId": "77befb54-9e32-464e-87f6-04edbff8bb05",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Your Exam Day email is ready! 🎓",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>🎯 Today is Your Exam Day — You've Got This!</title>\n  <link href=\"https://forms.gle/bfFT9bp56Z2pQ1nb9\" rel=\"stylesheet\"/>\n  <style>\n    body {\n      margin: 0;\n      padding: 0;\n      background-color: #0d0d0d;\n      font-family: 'Syne', sans-serif;\n      -webkit-font-smoothing: antialiased;\n    }\n    .email-wrapper {\n      background-color: #0d0d0d;\n      padding: 40px 16px;\n    }\n    .email-container {\n      max-width: 600px;\n      margin: 0 auto;\n      background-color: #141414;\n      border: 1px solid #2a2a2a;\n      border-radius: 16px;\n      overflow: hidden;\n    }\n\n    /* Header */\n    .header {\n      background: linear-gradient(135deg, #0a1a0a 0%, #0e2e10 50%, #0a3d12 100%);\n      padding: 48px 40px 40px;\n      text-align: center;\n      position: relative;\n      overflow: hidden;\n    }\n    .header::before {\n      content: '';\n      position: absolute;\n      top: -60px; left: -60px;\n      width: 220px; height: 220px;\n      background: radial-gradient(circle, rgba(0,220,80,0.12) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .header::after {\n      content: '';\n      position: absolute;\n      bottom: -40px; right: -40px;\n      width: 180px; height: 180px;\n      background: radial-gradient(circle, rgba(0,200,60,0.10) 0%, transparent 70%);\n      border-radius: 50%;\n    }\n    .badge {\n      display: inline-block;\n      background: rgba(0,200,80,0.12);\n      border: 1px solid rgba(0,200,80,0.4);\n      color: #00c853;\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      letter-spacing: 2px;\n      text-transform: uppercase;\n      padding: 6px 16px;\n      border-radius: 100px;\n      margin-bottom: 20px;\n    }\n    .header h1 {\n      margin: 0 0 8px;\n      font-size: 32px;\n      font-weight: 800;\n      color: #ffffff;\n      line-height: 1.2;\n      position: relative;\n      z-index: 1;\n    }\n    .header h1 span { color: #00e676; }\n    .header p.subtitle {\n      margin: 0;\n      font-size: 15px;\n      color: #8a8a9a;\n      position: relative;\n      z-index: 1;\n    }\n\n    /* Body */\n    .body { padding: 36px 40px; }\n    .greeting { font-size: 17px; color: #e0e0e0; margin: 0 0 8px; font-weight: 600; }\n    .intro { font-size: 15px; color: #9090a0; line-height: 1.7; margin: 0 0 28px; }\n    .intro strong { color: #e0e0e0; }\n\n    /* Section label */\n    .section-label {\n      font-family: 'Space Mono', monospace;\n      font-size: 11px;\n      font-weight: 700;\n      letter-spacing: 2.5px;\n      text-transform: uppercase;\n      color: #00c853;\n      margin: 0 0 16px;\n    }\n\n    /* Info box */\n    .info-box {\n      background-color: #1c1c1c;\n      border: 1px solid #2a2a2a;\n      border-radius: 12px;\n      padding: 20px 24px;\n      margin: 0 0 28px;\n    }\n\n    /* Alert box */\n    .alert-box {\n      background: rgba(0,200,80,0.06);\n      border: 1px solid rgba(0,200,80,0.22);\n      border-left: 4px solid #00c853;\n      border-radius: 10px;\n      padding: 18px 20px;\n      margin: 0 0 28px;\n    }\n    .alert-box .alert-title {\n      font-family: 'Space Mono', monospace;\n      font-size: 12px;\n      font-weight: 700;\n      color: #00c853;\n      letter-spacing: 1px;\n      margin: 0 0 14px;\n      text-transform: uppercase;\n    }\n\n    /* CTA Button */\n    .cta-wrap { text-align: center; margin: 0 0 28px; }\n    .cta-btn {\n      display: inline-block;\n      background-color: #00c853;\n      color: #000000 !important;\n      text-decoration: none;\n      font-family: 'Space Mono', monospace;\n      font-size: 14px;\n      font-weight: 700;\n      letter-spacing: 0.5px;\n      padding: 16px 40px;\n      border-radius: 100px;\n    }\n\n    /* Result badge box */\n    .result-box {\n      background: rgba(255,140,0,0.07);\n      border: 1px solid rgba(255,140,0,0.25);\n      border-left: 4px solid #ff8c00;\n      border-radius: 10px;\n      padding: 18px 20px;\n      margin: 0 0 32px;\n    }\n    .result-box .result-title {\n      font-family: 'Space Mono', monospace;\n      font-size: 12px;\n      font-weight: 700;\n      color: #ff8c00;\n      letter-spacing: 1px;\n      margin: 0 0 10px;\n      text-transform: uppercase;\n    }\n    .result-box p {\n      margin: 0;\n      font-size: 14px;\n      color: #9090a0;\n      line-height: 1.7;\n    }\n    .result-box p strong { color: #e0e0e0; }\n\n    /* Closing */\n    .closing { font-size: 15px; color: #9090a0; line-height: 1.7; margin: 0 0 28px; }\n    .sign-off { border-top: 1px solid #222; padding-top: 24px; }\n    .sign-text { font-size: 14px; color: #6a6a7a; margin: 0 0 4px; }\n    .sign-name { font-size: 17px; font-weight: 800; color: #e0e0e0; margin: 0 0 2px; }\n    .sign-brand { font-family: 'Space Mono', monospace; font-size: 12px; color: #00c853; letter-spacing: 1px; margin: 0 0 2px; }\n    .sign-phone { font-family: 'Space Mono', monospace; font-size: 12px; color: #5a5a6a; margin: 0; }\n\n    /* Footer */\n    .footer {\n      background: #0f0f0f;\n      border-top: 1px solid #1e1e1e;\n      padding: 24px 40px;\n      text-align: center;\n    }\n    .footer p {\n      margin: 0;\n      font-size: 11px;\n      color: #444;\n      font-family: 'Space Mono', monospace;\n      line-height: 1.8;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"email-wrapper\">\n    <div class=\"email-container\">\n\n      <!-- Header -->\n      <div class=\"header\">\n        <div class=\"badge\">🎯 Exam Day</div>\n        <h1>Today is<br/><span>Your Big Day!</span></h1>\n        <p class=\"subtitle\">All your hard work leads to this moment 🌟</p>\n      </div>\n\n      <!-- Body -->\n      <div class=\"body\">\n        <p class=\"greeting\">Dear {{ $json.name }},</p>\n        <p class=\"intro\">\n          The day you've been preparing for is finally here! Take a deep breath, stay calm, and trust yourself — you are ready. Below you'll find everything you need to appear for your exam today.\n        </p>\n\n        <!-- Exam Details -->\n        <p class=\"section-label\">🗓 Today's Exam Details</p>\n        <div class=\"alert-box\">\n          <p class=\"alert-title\">Scheduled Certification Exam</p>\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <!-- Date -->\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">📅</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Exam Date</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">25 December 2026</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Venue -->\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">📍</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Venue</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">Online</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <!-- Time -->\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">🕐</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Time</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">9:00 PM – 10:00 PM</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Quick Checklist -->\n        <p class=\"section-label\">✅ Before You Begin</p>\n        <div class=\"info-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"28\" valign=\"top\" style=\"font-size:15px;padding-top:1px;\">✅</td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Ensure you have a <strong style=\"color:#00c853;\">stable internet connection</strong></p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"28\" valign=\"top\" style=\"font-size:15px;padding-top:1px;\">✅</td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Find a <strong style=\"color:#00c853;\">quiet place</strong> with no distractions</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"28\" valign=\"top\" style=\"font-size:15px;padding-top:1px;\">✅</td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Log in <strong style=\"color:#00c853;\">10 minutes early</strong> and keep this link handy</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- CTA Button -->\n        <p class=\"section-label\">🔗 Exam Link</p>\n        <div class=\"cta-wrap\">\n          <a href=\"https://forms.gle/r5LZuL2owjWdxBU8A\" class=\"cta-btn\" target=\"_blank\">\n            🚀 &nbsp; Click Here to Start Your Exam\n          </a>\n        </div>\n\n        <!-- Result & Certificate -->\n        <div class=\"result-box\">\n          <p class=\"result-title\">🏆 Result &amp; Certificate</p>\n          <p>\n            Once you complete your exam, you will receive your <strong>result and certificate within 3 hours</strong>. Keep an eye on your inbox — your certificate will be delivered directly to this email address.\n          </p>\n        </div>\n\n        <!-- Closing -->\n        <p class=\"closing\">\n          We believe in you — go give it your absolute best! If you face any technical issues during the exam, reply to this email or contact us immediately.<br/><br/>\n          All the very best! 🎓⚡\n        </p>\n\n        <!-- Sign off -->\n        <div class=\"sign-off\">\n          <p class=\"sign-text\">Warm regards,</p>\n          <p class=\"sign-name\">Manav Patel</p>\n          <p class=\"sign-brand\">Blezzed Academy</p>\n          <p class=\"sign-phone\">+91 9090909090</p>\n        </div>\n      </div>\n\n      <!-- Footer -->\n      <div class=\"footer\">\n        <p>\n          © 2026 Blezzed Academy. All rights reserved.<br/>\n          You received this email because you are enrolled in a certification course.\n        </p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        400
+      ],
+      "id": "d993ee67-7328-46c2-b6fe-7d18a0c4e7ea",
+      "name": "Final Exam Linke",
+      "webhookId": "77befb54-9e32-464e-87f6-04edbff8bb05",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0AVCEYN3S9",
+          "mode": "list",
+          "cachedResultName": "enrollment-update"
+        },
+        "text": "=🎉 New Enrollment Alert! \n\n👤 Name:   {{ $json.name }}\n📱 Phone:  {{ $json.phone_No }} \n📧 Email:  {{ $json.email }}\n💰 Amount: {{ $json.amount }} \n\n✅ Student has been successfully enrolled!",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        -368
+      ],
+      "id": "daadfde9-9055-4db1-b4aa-ab46160d0540",
+      "name": "Send a message",
+      "webhookId": "e43efb7e-5423-4382-a1f8-3f235580ad46",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "DhS3xQkmZG1oyoZz",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Organized Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organized Data": {
+      "main": [
+        [
+          {
+            "node": "Updating Student Enrollment Details",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conformation Mail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "25 Days Wait",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "5 Days Wait",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updating Student Enrollment Details": {
+      "main": [
+        []
+      ]
+    },
+    "25 Days Wait": {
+      "main": [
+        [
+          {
+            "node": "Test Reminder Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Days Wait": {
+      "main": [
+        [
+          {
+            "node": "Final Exam Linke",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d8ee2c7a-ffa3-4d84-88cd-2aaa9f8b04c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cab579d84199bbddca31ee2f55400c221949cd24e787a9c9355caf7f16468cb7"
+  },
+  "id": "0a47dg1WxFO0Ngp1",
+  "tags": []
+}

@@ -1,0 +1,237 @@
+{
+  "name": "Generate Certificate",
+  "nodes": [
+    {
+      "parameters": {
+        "events": "workflow_call",
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        -112
+      ],
+      "id": "3f812650-1300-4295-b610-cec653b6dad1",
+      "name": "Information For Certificate Creation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f6e7551-dd90-45ad-aea2-35f2a35796fa",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "19779982-e92f-450c-8e00-c8b67dd1ff4c",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -112
+      ],
+      "id": "f33fb44e-954a-4629-895c-cdb89fcef9cd",
+      "name": "Field For Certification"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Field For Certification').item.json.email }}",
+        "subject": "=🏆 Congratulations {{ $('Field For Certification').item.json.name }} — You're Now n8n Certified!",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>🎉 Congratulations! You're Certified!</title>\n  <link href=\"https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap\" rel=\"stylesheet\"/>\n  <style>\n    body { margin:0;padding:0;background-color:#0d0d0d;font-family:'Syne',sans-serif;-webkit-font-smoothing:antialiased; }\n    .email-wrapper { background-color:#0d0d0d;padding:40px 16px; }\n    .email-container { max-width:600px;margin:0 auto;background-color:#141414;border:1px solid #2a2a2a;border-radius:16px;overflow:hidden; }\n    .header { background:linear-gradient(135deg,#0a1a0a 0%,#0e2e10 50%,#0a3d12 100%);padding:48px 40px 40px;text-align:center;position:relative;overflow:hidden; }\n    .header::before { content:'';position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(0,220,80,0.15) 0%,transparent 70%);border-radius:50%; }\n    .header::after { content:'';position:absolute;bottom:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,200,60,0.12) 0%,transparent 70%);border-radius:50%; }\n    .badge { display:inline-block;background:rgba(0,200,80,0.12);border:1px solid rgba(0,200,80,0.4);color:#00c853;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:20px; }\n    .header h1 { margin:0 0 8px;font-size:32px;font-weight:800;color:#ffffff;line-height:1.2;position:relative;z-index:1; }\n    .header h1 span { color:#00e676; }\n    .header p.subtitle { margin:0;font-size:15px;color:#8a8a9a;position:relative;z-index:1; }\n    .body { padding:36px 40px; }\n    .greeting { font-size:17px;color:#e0e0e0;margin:0 0 8px;font-weight:600; }\n    .intro { font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px; }\n    .intro strong { color:#e0e0e0; }\n    .section-label { font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#00c853;margin:0 0 16px; }\n    .info-box { background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:20px 24px;margin:0 0 28px; }\n    .cert-box { background:rgba(0,200,80,0.06);border:1px solid rgba(0,200,80,0.22);border-left:4px solid #00c853;border-radius:10px;padding:24px;margin:0 0 28px;text-align:center; }\n    .alert-box { background:rgba(255,140,0,0.07);border:1px solid rgba(255,140,0,0.25);border-left:4px solid #ff8c00;border-radius:10px;padding:18px 20px;margin:0 0 32px; }\n    .alert-title { font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#ff8c00;letter-spacing:1px;margin:0 0 14px;text-transform:uppercase; }\n    .closing { font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px; }\n    .sign-off { border-top:1px solid #222;padding-top:24px; }\n    .sign-text { font-size:14px;color:#6a6a7a;margin:0 0 4px; }\n    .sign-name { font-size:17px;font-weight:800;color:#e0e0e0;margin:0 0 2px; }\n    .sign-brand { font-family:'Space Mono',monospace;font-size:12px;color:#00c853;letter-spacing:1px;margin:0 0 2px; }\n    .sign-phone { font-family:'Space Mono',monospace;font-size:12px;color:#5a5a6a;margin:0; }\n    .footer { background:#0f0f0f;border-top:1px solid #1e1e1e;padding:24px 40px;text-align:center; }\n    .footer p { margin:0;font-size:11px;color:#444;font-family:'Space Mono',monospace;line-height:1.8; }\n  </style>\n</head>\n<body>\n  <div class=\"email-wrapper\">\n    <div class=\"email-container\">\n\n      <!-- Header -->\n      <div class=\"header\">\n        <div class=\"badge\">🏆 Certified!</div>\n        <h1>Congratulations,<br/><span>You Did It! 🎉</span></h1>\n        <p class=\"subtitle\">You are now an n8n Certified Professional 🌟</p>\n      </div>\n\n      <!-- Body -->\n      <div class=\"body\">\n        <p class=\"greeting\">Dear {{ $('Field For Certification').item.json.name }},</p>\n        <p class=\"intro\">\n          We are absolutely thrilled to inform you that you have <strong>successfully passed the n8n Certification Exam!</strong> This is a huge milestone and a testament to your hard work, dedication, and commitment to mastering automation. We are incredibly proud of you! 🙌\n        </p>\n\n        <!-- Score -->\n        <p class=\"section-label\">📊 Your Result</p>\n        <div class=\"info-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td width=\"50%\" style=\"padding-bottom:8px;\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">Your Score</p>\n                <p style=\"margin:0;font-size:28px;font-weight:800;color:#00c853;\">{{ $('Information For Certificate Creation').item.json.total_score }}<span style=\"font-size:16px;color:#6a6a7a;\">/10</span></p>\n              </td>\n              <td width=\"50%\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">Status</p>\n                <p style=\"margin:0;font-size:16px;font-weight:800;color:#00c853;\">✅ PASSED</p>\n              </td>\n            </tr>\n            <tr>\n              <td colspan=\"2\" style=\"padding-top:8px;border-top:1px solid #2a2a2a;\">\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Certificate -->\n        <p class=\"section-label\">🎓 Your Certificate</p>\n        <div class=\"cert-box\">\n          <p style=\"margin:0 0 6px;font-size:36px;\">🏅</p>\n          <p style=\"margin:0 0 4px;font-size:20px;font-weight:800;color:#ffffff;\">n8n Automation</p>\n          <p style=\"margin:0 0 16px;font-family:'Space Mono',monospace;font-size:13px;color:#00c853;letter-spacing:2px;text-transform:uppercase;\">Certification of Completion</p>\n          <p style=\"margin:0 0 20px;font-size:14px;color:#9090a0;line-height:1.6;\">This certifies that <strong style=\"color:#e0e0e0;\">{{ $('Information For Certificate Creation').item.json.name }}</strong> has successfully completed and passed the n8n Automation Certification Exam conducted by <strong style=\"color:#e0e0e0;\">Blezzed Academy</strong>.</p>\n          <div style=\"margin-top:20px;background:rgba(0,200,80,0.08);border:1px dashed rgba(0,200,80,0.4);border-radius:10px;padding:16px 20px;\">\n            <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n              <tr>\n                <td width=\"36\" valign=\"middle\" style=\"font-size:22px;padding-right:12px;\">📎</td>\n                <td valign=\"middle\">\n                  <p style=\"margin:0;font-size:13px;font-weight:700;color:#e0e0e0;\">Your Certificate is Attached Below</p>\n                  <p style=\"margin:4px 0 0;font-family:'Space Mono',monospace;font-size:11px;color:#6a6a7a;letter-spacing:0.5px;\">n8n_certification_{{ $json[\"name\"] }}.pdf</p>\n                </td>\n                <td width=\"50\" valign=\"middle\" style=\"text-align:right;\">\n                  <div style=\"background-color:#00c853;color:#000000;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;padding:6px 12px;border-radius:100px;letter-spacing:0.5px;display:inline-block;\">PDF</div>\n                </td>\n              </tr>\n            </table>\n          </div>\n        </div>\n\n        <!-- Exam Details -->\n        <div class=\"alert-box\">\n          <p class=\"alert-title\">📋 Exam Summary</p>\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:10px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:16px;\">👤</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;\">Student</p>\n                      <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">{{ $('Field For Certification').item.json.name }}</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td style=\"padding-bottom:10px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:16px;\">📅</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;\">Exam Date</p>\n                      <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">{{ $('Information For Certificate Creation').item.json.timestamp }}</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:16px;\">🏆</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;\">Certification</p>\n                      <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">n8n Automation — Blezzed Academy</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- What's Next -->\n        <p class=\"section-label\">🚀 What's Next?</p>\n        <div class=\"info-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#008c3a;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">1</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Share your certificate on <strong style=\"color:#00c853;\">LinkedIn</strong> and celebrate your achievement!</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#008c3a;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">2</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Start building <strong style=\"color:#00c853;\">real-world automation workflows</strong> with your new skills</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#008c3a;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">3</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Explore our <strong style=\"color:#00c853;\">advanced courses</strong> to level up even further 🚀</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <p class=\"closing\">\n          Once again, a huge congratulations from the entire Blezzed Academy team! You've worked incredibly hard and truly deserve this achievement. We can't wait to see what amazing things you build with your n8n skills! 🤖⚡\n        </p>\n\n        <div class=\"sign-off\">\n          <p class=\"sign-text\">With pride & warm regards,</p>\n          <p class=\"sign-name\">Manav Patel</p>\n          <p class=\"sign-brand\">Blezzed Academy</p>\n          <p class=\"sign-phone\">+91 9090909090</p>\n        </div>\n      </div>\n\n      <div class=\"footer\">\n        <p>© 2026 Blezzed Academy. All rights reserved.<br/>You received this email because you passed the n8n Certification Exam.</p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -112
+      ],
+      "id": "a2862c05-a421-4115-909d-e311e00d1ee6",
+      "name": "Certificate Final Mail",
+      "webhookId": "0cf554de-ac18-426b-82b7-db1d900a35ac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1nm0HXk2Ym-OckeuWq_LxNZ3GIboNTCFdTywJzBbolQM",
+          "mode": "list",
+          "cachedResultName": "STDS Certificate Templete",
+          "cachedResultUrl": "https://docs.google.com/document/d/1nm0HXk2Ym-OckeuWq_LxNZ3GIboNTCFdTywJzBbolQM/edit?usp=drivesdk"
+        },
+        "name": "={{ $json.name }} N8N Certification",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        48,
+        -112
+      ],
+      "id": "5aa8a265-3f08-40fd-9cbb-da4a0c222494",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "6fFncEDutvh8qNjp",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{Your Name}",
+              "replaceText": "={{ $('Field For Certification').item.json.name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -112
+      ],
+      "id": "b7a1469d-f081-4737-b811-1924db564869",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "5euyowAnhuRLCULc",
+          "name": "Google Docs OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "={{ $('Field For Certification').item.json.name }} N8N Certification"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        464,
+        -112
+      ],
+      "id": "a1585493-590e-4c19-a41a-b1d5cc5e9658",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "6fFncEDutvh8qNjp",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Information For Certificate Creation": {
+      "main": [
+        [
+          {
+            "node": "Field For Certification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Field For Certification": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Certificate Final Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3deabddc-8a4e-437a-84b1-cdd39cc792e1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cab579d84199bbddca31ee2f55400c221949cd24e787a9c9355caf7f16468cb7"
+  },
+  "id": "WNiuUDGcfkXmUkoD",
+  "tags": []
+}

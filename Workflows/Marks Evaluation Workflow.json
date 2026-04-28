@@ -1,0 +1,645 @@
+{
+  "name": "Marks Evaluation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90",
+          "mode": "list",
+          "cachedResultName": "Student Enrolled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Student Entry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $json.Email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        -320
+      ],
+      "id": "2f3ef24c-e6cb-4aac-b90f-ba078ab1d66a",
+      "name": "Getting Respones Email",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gkLYnIwyIkAzGgQj",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1VaFYSUb_F7xOr6OZPU8L_m4JkAACGDPtBX3msqpBSQQ",
+          "mode": "list",
+          "cachedResultName": "n8n Assessment (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VaFYSUb_F7xOr6OZPU8L_m4JkAACGDPtBX3msqpBSQQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1095154834,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VaFYSUb_F7xOr6OZPU8L_m4JkAACGDPtBX3msqpBSQQ/edit#gid=1095154834"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -336
+      ],
+      "id": "e74f2613-ff71-45ac-8c0a-c4c241d107c1",
+      "name": "New Repones Recived",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "BGErsEoP1OarpLbO",
+          "name": "Google Sheets Trigger OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "596218b6-3319-42b5-a8ec-8ee4d4dcd6c8",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "={{ $('New Repones Recived').item.json.Email }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        -320
+      ],
+      "id": "61dcde51-b0b1-4bb0-bd80-d509111d36ed",
+      "name": "Handling Correct Student Entry For Cerification"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const row = item.json;\n\n  // Parse the enrollment date (format: DD-MM-YYYY)\n  const [day, month, year] = row[\"Date\"].split(\"-\").map(Number);\n  const enrollmentDate = new Date(year, month - 1, day);\n\n  // Today's date (time stripped)\n  const today = new Date();\n  today.setHours(0, 0, 0, 0);\n\n  // Days elapsed since enrollment\n  const msPerDay = 1000 * 60 * 60 * 24;\n  const daysElapsed = Math.floor((today - enrollmentDate) / msPerDay);\n\n  // Eligible if exactly on day 30 OR has crossed 30 days\n  const status = daysElapsed >= 30 ? \"eligible\" : \"ineligible\";\n\n  results.push({\n    json: {\n      ...row,\n      days_elapsed: daysElapsed,\n      status: status\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        -336
+      ],
+      "id": "58531168-5aee-48e8-9fa1-4b19f021612d",
+      "name": "Checking 30 Days"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1dff9f0-0682-4fef-8914-4331850be53d",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "eligible",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        -336
+      ],
+      "id": "b70f3da7-bdec-4675-b4f3-f85dd461f730",
+      "name": "Eligible/Not"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        -112
+      ],
+      "id": "673c109f-2e1a-4dc2-ade8-4a20d5a564ac",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "hCKaM5M8xHkga1Xv",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Parse the stringified JSON from AI output\nconst parsed = JSON.parse(item.output);\n\nreturn [{\n  json: {\n    name:        parsed.name,\n    email:       parsed.email,\n    timestamp:   parsed.timestamp,\n    total_score: parsed.total_score,\n    result:      parsed.result,\n    summary:     parsed.summary,\n    questions:   parsed.questions\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -352
+      ],
+      "id": "a451a351-ac51-48af-9cd5-93e86ee8f96a",
+      "name": "Making Result Output Readeble"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst isPass = item.result === \"PASS\";\nconst accentColor = isPass ? \"#00c853\" : \"#ff4500\";\nconst badgeBg = isPass ? \"rgba(0,200,83,0.12)\" : \"rgba(255,69,0,0.12)\";\nconst badgeBorder = isPass ? \"rgba(0,200,83,0.4)\" : \"rgba(255,69,0,0.4)\";\nconst headerGradient = isPass\n  ? \"linear-gradient(135deg, #0a1a0a 0%, #0e2e10 50%, #0a3d12 100%)\"\n  : \"linear-gradient(135deg, #1a0a0a 0%, #2e1010 50%, #4a1010 100%)\";\nconst resultLabel = isPass ? \"🎉 PASSED\" : \"❌ FAILED\";\nconst headerTitle = isPass ? \"Congratulations!\" : \"Better Luck Next Time\";\nconst headerSubtitle = isPass\n  ? \"You have passed your n8n Certification Exam 🏆\"\n  : \"Don't give up — every expert was once a beginner 💪\";\n\n// Build per-question rows\nlet questionRows = \"\";\nitem.questions.forEach((q) => {\n  const correct = q.marks_awarded === 2;\n  const rowColor = correct ? \"rgba(0,200,83,0.06)\" : \"rgba(255,69,0,0.06)\";\n  const borderColor = correct ? \"rgba(0,200,83,0.25)\" : \"rgba(255,69,0,0.25)\";\n  const leftBorder = correct ? \"#00c853\" : \"#ff4500\";\n  const icon = correct ? \"✅\" : \"❌\";\n  const marksColor = correct ? \"#00c853\" : \"#ff4500\";\n\n  questionRows += `\n    <tr>\n      <td style=\"padding-bottom:12px;\">\n        <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\"\n          style=\"background:${rowColor};border:1px solid ${borderColor};border-left:4px solid ${leftBorder};border-radius:10px;\">\n          <tr>\n            <td style=\"padding:16px 18px;\">\n              <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                <tr>\n                  <td style=\"padding-bottom:6px;\">\n                    <span style=\"font-family:'Space Mono',monospace;font-size:11px;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;\">Q${q.question_no}</span>\n                    <span style=\"float:right;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:${marksColor};\">${icon} ${q.marks_awarded}/2 marks</span>\n                  </td>\n                </tr>\n                <tr>\n                  <td style=\"padding-bottom:10px;\">\n                    <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;line-height:1.5;\">${q.question}</p>\n                  </td>\n                </tr>\n                <tr>\n                  <td style=\"padding-bottom:6px;\">\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                      <tr>\n                        <td width=\"50%\" style=\"padding-right:8px;\">\n                          <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;\">Your Answer</p>\n                          <p style=\"margin:0;font-size:13px;color:#c0c0cc;\">${q.student_answer}</p>\n                        </td>\n                        <td width=\"50%\" style=\"padding-left:8px;\">\n                          <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;\">Correct Answer</p>\n                          <p style=\"margin:0;font-size:13px;color:#00c853;\">${q.correct_answer}</p>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n                <tr>\n                  <td style=\"padding-top:8px;border-top:1px solid #2a2a2a;\">\n                    <p style=\"margin:0;font-size:12px;color:#7a7a8a;line-height:1.5;\">💬 ${q.feedback}</p>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>`;\n});\n\n// Score bar width\nconst scorePercent = (item.total_score / 10) * 100;\nconst scoreBarColor = item.total_score >= 4 ? \"#00c853\" : \"#ff4500\";\n\nconst htmlBody = `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <link href=\"https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap\" rel=\"stylesheet\"/>\n</head>\n<body style=\"margin:0;padding:0;background-color:#0d0d0d;font-family:'Syne',sans-serif;\">\n  <div style=\"background-color:#0d0d0d;padding:40px 16px;\">\n    <div style=\"max-width:600px;margin:0 auto;background-color:#141414;border:1px solid #2a2a2a;border-radius:16px;overflow:hidden;\">\n\n      <!-- Header -->\n      <div style=\"background:${headerGradient};padding:48px 40px 40px;text-align:center;\">\n        <div style=\"display:inline-block;background:${badgeBg};border:1px solid ${badgeBorder};color:${accentColor};font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:20px;\">${resultLabel}</div>\n        <h1 style=\"margin:0 0 8px;font-size:32px;font-weight:800;color:#ffffff;line-height:1.2;\">${headerTitle}</h1>\n        <p style=\"margin:0;font-size:15px;color:#8a8a9a;\">${headerSubtitle}</p>\n      </div>\n\n      <!-- Body -->\n      <div style=\"padding:36px 40px;\">\n\n        <!-- Greeting -->\n        <p style=\"font-size:17px;color:#e0e0e0;margin:0 0 8px;font-weight:600;\">Dear ${item.name},</p>\n        <p style=\"font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px;\">${item.summary}</p>\n\n        <!-- Score Card -->\n        <p style=\"font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:${accentColor};margin:0 0 16px;\">📊 Your Score</p>\n        <div style=\"background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:24px;margin:0 0 28px;\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:16px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td>\n                      <p style=\"margin:0;font-size:13px;color:#6a6a7a;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;\">Total Score</p>\n                      <p style=\"margin:4px 0 0;font-size:36px;font-weight:800;color:#ffffff;\">${item.total_score}<span style=\"font-size:18px;color:#6a6a7a;\">/10</span></p>\n                    </td>\n                    <td style=\"text-align:right;\">\n                      <div style=\"display:inline-block;background:${badgeBg};border:1px solid ${badgeBorder};color:${accentColor};font-family:'Space Mono',monospace;font-size:13px;font-weight:700;padding:8px 20px;border-radius:100px;\">${item.result}</div>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p style=\"margin:0 0 6px;font-size:11px;color:#6a6a7a;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;\">Score Progress</p>\n                <div style=\"background-color:#2a2a2a;border-radius:100px;height:8px;width:100%;\">\n                  <div style=\"background-color:${scoreBarColor};border-radius:100px;height:8px;width:${scorePercent}%;\"></div>\n                </div>\n                <p style=\"margin:6px 0 0;font-size:11px;color:#6a6a7a;font-family:'Space Mono',monospace;\">Passing marks: 4/10</p>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Per Question Breakdown -->\n        <p style=\"font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:${accentColor};margin:0 0 16px;\">📋 Question Breakdown</p>\n        <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n          ${questionRows}\n        </table>\n\n        <!-- Exam Details -->\n        <div style=\"background:rgba(255,140,0,0.07);border:1px solid rgba(255,140,0,0.25);border-left:4px solid #ff8c00;border-radius:10px;padding:18px 20px;margin:0 0 32px;\">\n          <p style=\"font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#ff8c00;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase;\">🗓 Exam Info</p>\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td width=\"50%\" style=\"padding-bottom:8px;\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Student</p>\n                <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">${item.name}</p>\n              </td>\n              <td width=\"50%\" style=\"padding-bottom:8px;\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Submitted At</p>\n                <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">${item.timestamp}</p>\n              </td>\n            </tr>\n            <tr>\n              <td colspan=\"2\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Email</p>\n                <p style=\"margin:0;font-size:14px;font-weight:700;color:#e0e0e0;\">${item.email}</p>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Sign off -->\n        <p style=\"font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px;\">\n          If you have any questions about your results, feel free to reply to this email. We are always here to help! 🚀\n        </p>\n        <div style=\"border-top:1px solid #222;padding-top:24px;\">\n          <p style=\"font-size:14px;color:#6a6a7a;margin:0 0 4px;\">Warm regards,</p>\n          <p style=\"font-size:17px;font-weight:800;color:#e0e0e0;margin:0 0 2px;\">Manav Patel</p>\n          <p style=\"font-family:'Space Mono',monospace;font-size:12px;color:${accentColor};letter-spacing:1px;margin:0 0 2px;\">Blezzed Academy</p>\n          <p style=\"font-family:'Space Mono',monospace;font-size:12px;color:#5a5a6a;margin:0;\">+91 9090909090</p>\n        </div>\n      </div>\n\n      <!-- Footer -->\n      <div style=\"background:#0f0f0f;border-top:1px solid #1e1e1e;padding:24px 40px;text-align:center;\">\n        <p style=\"margin:0;font-size:11px;color:#444;font-family:'Space Mono',monospace;line-height:1.8;\">\n          © 2026 Blezzed Academy. All rights reserved.<br/>\n          You received this email because you appeared for a certification exam.\n        </p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>`;\n\n// Base64 encode for Gmail API\nconst base64Html = Buffer.from(htmlBody).toString(\"base64\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");\n\n// Full RFC 2822 Gmail API raw message\nconst subject = isPass\n  ? `🎉 You Passed! Your n8n Exam Result — ${item.total_score}/10`\n  : `📋 Your n8n Exam Result — ${item.total_score}/10`;\n\nconst rawMessage = [\n  `To: ${item.email}`,\n  `Subject: ${subject}`,\n  `MIME-Version: 1.0`,\n  `Content-Type: text/html; charset=UTF-8`,\n  ``,\n  htmlBody\n].join(\"\\n\");\n\nconst base64Raw = Buffer.from(rawMessage).toString(\"base64\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");\n\nreturn [{\n  json: {\n    name: item.name,\n    email: item.email,\n    result: item.result,\n    total_score: item.total_score,\n    subject: subject,\n    html_body: htmlBody,\n    gmail_raw: base64Raw\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        -352
+      ],
+      "id": "40ad8bcd-057e-4efa-8732-bd02fedfbd1e",
+      "name": "Converting Into HTML Email"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "N8N Assesment Result",
+        "message": "={{ $json.html_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        -352
+      ],
+      "id": "69140b91-e4ea-44d2-8a61-686db2ab3154",
+      "name": "Send Complete Student Report",
+      "webhookId": "9e410860-8bb4-473f-a049-cb1dccdd7347",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You have to evaluate the following student exam submission.\n\nSTUDENT DETAILS:\n- Name         : {{ $json[\"Name\"] }}\n- Email        : {{ $json[\"Email\"] }}\n- Submitted At : {{ $('New Repones Recived').item.json.Timestamp }}\n\nQUESTIONS & ANSWERS:\n\nQ1. What is the primary purpose of a \"Trigger\" node in n8n?\n   Correct Answer : To start a workflow based on an event\n   Student Answer : {{ $('New Repones Recived').item.json['What is the primary purpose of a \"Trigger\" node in n8n?'] }}\n   Marks          : 2\n\nQ2. Which node is used to manually define or transform data values within a workflow?\n   Correct Answer : Set / Edit Fields\n   Student Answer : {{ $('New Repones Recived').item.json['Which node is used to manually define or transform data values within a workflow?'] }}\n   Marks          : 2\n\nQ3. How do you combine data from two different branches in a workflow?\n   Correct Answer : Merge node\n   Student Answer : {{ $('New Repones Recived').item.json['How do you combine data from two different branches in a workflow?'] }}\n   Marks          : 2\n\nQ4. What does the \"Webhook\" node do?\n   Correct Answer : Listens for incoming HTTP requests from external apps\n   Student Answer : {{ $('New Repones Recived').item.json['How do you combine data from two different branches in a workflow?'] }}\n   Marks          : 2\n\nQ5. In n8n expressions, what character is typically used to start a dynamic value reference?\n   Correct Answer : $\n   Student Answer : {{ $('New Repones Recived').item.json['In n8n expressions, what character is typically used to start a dynamic value reference?'] }}\n   Marks          : 2\n\nReturn your evaluation in this exact JSON format:\n{\n  \"name\": \"<student name>\",\n  \"email\": \"<student email>\",\n  \"timestamp\": \"<submitted at>\",\n  \"total_score\": <number out of 10>,\n  \"result\": \"<PASS or FAIL>\",\n  \"questions\": [\n    {\n      \"question_no\": 1,\n      \"question\": \"<question text>\",\n      \"correct_answer\": \"<correct answer>\",\n      \"student_answer\": \"<student answer>\",\n      \"marks_awarded\": <0 or 2>,\n      \"feedback\": \"<one line: why correct or wrong>\"\n    }\n  ],\n  \"summary\": \"<2-3 line personalized summary mentioning student name, score, result, and encouragement or advice>\"\n}",
+        "options": {
+          "systemMessage": "=You are a strict but fair exam evaluator for an n8n automation course at Blezzed Academy.\n\nYour job is to evaluate a student's exam submission by comparing their answers against the correct answers provided.\n\nMARKING RULES:\n- Total Questions : 5\n- Marks per Question : 2\n- Total Marks : 10\n- Passing Marks : 4 out of 10\n- Award full 2 marks if the student's answer is correct or semantically equivalent to the correct answer.\n- Award 0 marks if the answer is wrong, irrelevant, or missing.\n- No partial marks.\n\nOUTPUT RULES:\n- Return a JSON object ONLY.\n- No markdown, no code blocks, no extra text — raw JSON only.\n- Follow the exact JSON structure provided in the user message."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        768,
+        -352
+      ],
+      "id": "98ec6ddf-82e5-408f-a101-28f56ce0ac93",
+      "name": "Marks Evaluator"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        -336
+      ],
+      "id": "ba72b13e-9000-4f2b-9937-c6eebf7be9ed",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90",
+          "mode": "list",
+          "cachedResultName": "Student Enrolled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Student Entry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Gdews95Wx1loiX_xJGhJKS6ehQ5uBNOuc2brPm4CT90/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Getting Respones Email').item.json.Email }}",
+            "Test Clearance": "={{ $('Making Result Output Readeble').item.json.result }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone No.",
+              "displayName": "Phone No.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test Clearance",
+              "displayName": "Test Clearance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        -352
+      ],
+      "id": "f122db17-0e6b-4f8f-9e6d-a0644e0634d1",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gkLYnIwyIkAzGgQj",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e7b6e639-2f1a-4087-9311-f53ebeaa9c32",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "PASS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1232,
+        -48
+      ],
+      "id": "616bce3d-263d-48ab-a036-aa24b4f67cf0",
+      "name": "Exam Fail And Pass Process"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Re-Exam Satuts",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>📋 Your n8n Exam Result</title>\n  <link href=\"https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap\" rel=\"stylesheet\"/>\n  <style>\n    body { margin:0;padding:0;background-color:#0d0d0d;font-family:'Syne',sans-serif;-webkit-font-smoothing:antialiased; }\n    .email-wrapper { background-color:#0d0d0d;padding:40px 16px; }\n    .email-container { max-width:600px;margin:0 auto;background-color:#141414;border:1px solid #2a2a2a;border-radius:16px;overflow:hidden; }\n    .header { background:linear-gradient(135deg,#1a0a0a 0%,#2e1010 50%,#4a1010 100%);padding:48px 40px 40px;text-align:center;position:relative;overflow:hidden; }\n    .header::before { content:'';position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(255,69,0,0.15) 0%,transparent 70%);border-radius:50%; }\n    .header::after { content:'';position:absolute;bottom:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(255,30,0,0.12) 0%,transparent 70%);border-radius:50%; }\n    .badge { display:inline-block;background:rgba(255,69,0,0.12);border:1px solid rgba(255,69,0,0.4);color:#ff4500;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:20px; }\n    .header h1 { margin:0 0 8px;font-size:32px;font-weight:800;color:#ffffff;line-height:1.2;position:relative;z-index:1; }\n    .header h1 span { color:#ff4500; }\n    .header p.subtitle { margin:0;font-size:15px;color:#8a8a9a;position:relative;z-index:1; }\n    .body { padding:36px 40px; }\n    .greeting { font-size:17px;color:#e0e0e0;margin:0 0 8px;font-weight:600; }\n    .intro { font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px; }\n    .intro strong { color:#e0e0e0; }\n    .section-label { font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#ff4500;margin:0 0 16px; }\n    .info-box { background-color:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:20px 24px;margin:0 0 28px; }\n    .alert-box { background:rgba(255,140,0,0.07);border:1px solid rgba(255,140,0,0.25);border-left:4px solid #ff8c00;border-radius:10px;padding:18px 20px;margin:0 0 32px; }\n    .alert-title { font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#ff8c00;letter-spacing:1px;margin:0 0 14px;text-transform:uppercase; }\n    .closing { font-size:15px;color:#9090a0;line-height:1.7;margin:0 0 28px; }\n    .sign-off { border-top:1px solid #222;padding-top:24px; }\n    .sign-text { font-size:14px;color:#6a6a7a;margin:0 0 4px; }\n    .sign-name { font-size:17px;font-weight:800;color:#e0e0e0;margin:0 0 2px; }\n    .sign-brand { font-family:'Space Mono',monospace;font-size:12px;color:#ff4500;letter-spacing:1px;margin:0 0 2px; }\n    .sign-phone { font-family:'Space Mono',monospace;font-size:12px;color:#5a5a6a;margin:0; }\n    .footer { background:#0f0f0f;border-top:1px solid #1e1e1e;padding:24px 40px;text-align:center; }\n    .footer p { margin:0;font-size:11px;color:#444;font-family:'Space Mono',monospace;line-height:1.8; }\n  </style>\n</head>\n<body>\n  <div class=\"email-wrapper\">\n    <div class=\"email-container\">\n\n      <!-- Header -->\n      <div class=\"header\">\n        <div class=\"badge\">📋 Exam Result</div>\n        <h1>Don't Give Up,<br/><span>You've Got This!</span></h1>\n        <p class=\"subtitle\">Every expert was once a beginner 💪</p>\n      </div>\n\n      <!-- Body -->\n      <div class=\"body\">\n        <p class=\"greeting\">Dear {{ $json[\"name\"] }},</p>\n        <p class=\"intro\">\n          Thank you for appearing in the <strong>n8n Certification Exam</strong>. We appreciate your effort and dedication. Unfortunately, you did not meet the passing criteria this time — but don't be discouraged! This is just a stepping stone on your journey to mastery.\n        </p>\n\n        <!-- Score -->\n        <p class=\"section-label\">📊 Your Result</p>\n        <div class=\"info-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td width=\"50%\" style=\"padding-bottom:8px;\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">Your Score</p>\n                <p style=\"margin:0;font-size:28px;font-weight:800;color:#ff4500;\">{{ $json[\"total_score\"] }}<span style=\"font-size:16px;color:#6a6a7a;\">/10</span></p>\n              </td>\n              <td width=\"50%\">\n                <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">Status</p>\n                <p style=\"margin:0;font-size:16px;font-weight:800;color:#ff4500;\">❌ FAILED</p>\n              </td>\n            </tr>\n            <tr>\n              <td colspan=\"2\" style=\"padding-top:8px;border-top:1px solid #2a2a2a;\">\n                <p style=\"margin:0;font-size:13px;color:#7a7a8a;line-height:1.6;\">{{ $json[\"summary\"] }}</p>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Re-exam Info -->\n        <p class=\"section-label\">🔁 Re-Exam Details</p>\n        <div class=\"alert-box\">\n          <p class=\"alert-title\">📅 Your Re-Exam is Scheduled</p>\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">⏳</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Re-Exam In</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">4 Days from today</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">📍</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Venue</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">Online</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"36\" valign=\"middle\" style=\"font-size:18px;\">🕐</td>\n                    <td valign=\"middle\">\n                      <p style=\"margin:0;font-size:11px;font-family:'Space Mono',monospace;color:#6a6a7a;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;\">Time</p>\n                      <p style=\"margin:0;font-size:15px;font-weight:700;color:#e0e0e0;\">9:00 PM – 10:00 PM</p>\n                    </td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <!-- Tips -->\n        <p class=\"section-label\">💡 How to Prepare Better</p>\n        <div class=\"info-box\">\n          <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#cc3300;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">1</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Revisit the topics where you lost marks — focus on <strong style=\"color:#ff4500;\">weak areas</strong></p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td style=\"padding-bottom:12px;\">\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#cc3300;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">2</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Practice on the <strong style=\"color:#ff4500;\">n8n platform</strong> hands-on every day</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\">\n                  <tr>\n                    <td width=\"32\" valign=\"top\" style=\"padding-right:12px;padding-top:2px;\">\n                      <div style=\"width:24px;height:24px;background-color:#cc3300;border-radius:50%;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:24px;\">3</div>\n                    </td>\n                    <td valign=\"top\"><p style=\"margin:0;font-size:14px;color:#d0d0d8;line-height:1.6;\">Reach out to your <strong style=\"color:#ff4500;\">instructor</strong> for guidance before the re-exam</p></td>\n                  </tr>\n                </table>\n              </td>\n            </tr>\n          </table>\n        </div>\n\n        <p class=\"closing\">\n          We believe in your potential and know you can do much better next time. Use these 4 days wisely — review, practice, and come back stronger! We are rooting for you. 🔥\n        </p>\n\n        <div class=\"sign-off\">\n          <p class=\"sign-text\">Warm regards,</p>\n          <p class=\"sign-name\">Manav Patel</p>\n          <p class=\"sign-brand\">Blezzed Academy</p>\n          <p class=\"sign-phone\">+91 9090909090</p>\n        </div>\n      </div>\n\n      <div class=\"footer\">\n        <p>© 2026 Blezzed Academy. All rights reserved.<br/>You received this email because you appeared for the n8n Certification Exam.</p>\n      </div>\n\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        80
+      ],
+      "id": "8636e653-72ac-4c4b-b596-21e1ae3a613b",
+      "name": "Send Mail For Failed Student",
+      "webhookId": "9e410860-8bb4-473f-a049-cb1dccdd7347",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hxKmDFTHDEvve65T",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "WNiuUDGcfkXmUkoD",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/WNiuUDGcfkXmUkoD",
+          "cachedResultName": "Generate Certificate"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1584,
+        -144
+      ],
+      "id": "db01bae7-004b-46df-bdc3-6d34e3ab8df9",
+      "name": "Call Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Repones Recived": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Getting Respones Email": {
+      "main": [
+        [
+          {
+            "node": "Handling Correct Student Entry For Cerification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handling Correct Student Entry For Cerification": {
+      "main": [
+        [
+          {
+            "node": "Checking 30 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checking 30 Days": {
+      "main": [
+        [
+          {
+            "node": "Eligible/Not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eligible/Not": {
+      "main": [
+        [
+          {
+            "node": "Marks Evaluator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Marks Evaluator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Making Result Output Readeble": {
+      "main": [
+        [
+          {
+            "node": "Converting Into HTML Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Exam Fail And Pass Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converting Into HTML Email": {
+      "main": [
+        [
+          {
+            "node": "Send Complete Student Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marks Evaluator": {
+      "main": [
+        [
+          {
+            "node": "Making Result Output Readeble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Getting Respones Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Complete Student Report": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exam Fail And Pass Process": {
+      "main": [
+        [
+          {
+            "node": "Call Another Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Mail For Failed Student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "535ca957-0fcf-429c-8477-463d5472aaf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cab579d84199bbddca31ee2f55400c221949cd24e787a9c9355caf7f16468cb7"
+  },
+  "id": "Z5Xaf2VopZZNdozY",
+  "tags": []
+}
